@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แอปพลิเคชันเก็บเงินห้อง</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <style>
+        :root {
+            --primary-color: #fce4ec; /* ชมพูอ่อน */
+            --secondary-color: #ffffff; /* ขาว */
+            --text-color: #424242;
+            --accent-color: #ff80ab;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card, .app-card {
+            background-color: var(--secondary-color);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-width: 450px;
+            width: 100%;
+            transition: all 0.3s ease-in-out;
+        }
+
+        .app-container {
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .app-card {
+            max-width: none;
+        }
+
+        .card-title {
+            color: var(--accent-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.25rem rgba(255, 128, 171, 0.25);
+        }
+        
+        .btn-custom {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn-custom:hover {
+            background-color: #f06292;
+            border-color: #f06292;
+            color: white;
+        }
+
+        .toggle-link {
+            color: var(--accent-color);
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .toggle-link:hover {
+            text-decoration: underline;
+        }
+
+        .navbar-custom {
+            background-color: var(--secondary-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+        
+        .table {
+            margin-top: 1.5rem;
+        }
+        
+        .table thead th {
+             background-color: var(--primary-color);
+             color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Container -->
+    <div id="login-container" class="auth-card">
+        <h2 class="card-title">เข้าสู่ระบบ</h2>
+        <form id="login-form">
+            <div class="mb-3">
+                <label for="login-email" class="form-label">อีเมล</label>
+                <input type="email" class="form-control" id="login-email" required>
+            </div>
+            <div class="mb-3">
+                <label for="login-password" class="form-label">รหัสผ่าน</label>
+                <input type="password" class="form-control" id="login-password" required>
+            </div>
+            <div id="login-error" class="text-danger mb-3" style="display: none;"></div>
+            <button type="submit" class="btn btn-custom w-100">เข้าสู่ระบบ</button>
+        </form>
+        <p class="mt-3 text-center">ยังไม่มีบัญชี? <a href="#" id="show-register" class="toggle-link">สมัครสมาชิก</a></p>
+    </div>
+
+    <!-- Register Container -->
+    <div id="register-container" class="auth-card" style="display: none;">
+        <h2 class="card-title">สมัครสมาชิก</h2>
+        <form id="register-form">
+            <div class="mb-3">
+                <label for="register-email" class="form-label">อีเมล</label>
+                <input type="email" class="form-control" id="register-email" required>
+            </div>
+            <div class="mb-3">
+                <label for="register-password" class="form-label">รหัสผ่าน</label>
+                <input type="password" class="form-control" id="register-password" required>
+            </div>
+            <div id="register-error" class="text-danger mb-3" style="display: none;"></div>
+            <button type="submit" class="btn btn-custom w-100">สมัครสมาชิก</button>
+        </form>
+        <p class="mt-3 text-center">มีบัญชีอยู่แล้ว? <a href="#" id="show-login" class="toggle-link">เข้าสู่ระบบ</a></p>
+    </div>
+
+    <!-- App Container -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <nav class="navbar navbar-expand-lg navbar-custom mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#" style="color: var(--accent-color); font-weight: 700;">แอปเก็บเงินห้อง</a>
+                <span class="navbar-text me-3" id="user-email"></span>
+                <button class="btn btn-outline-danger btn-sm" id="logout-button">ออกจากระบบ</button>
+            </div>
+        </nav>
+        
+        <div class="app-card">
+             <h3 class="mb-4">เพิ่ม/แก้ไขรายชื่อ</h3>
+             <!-- Form for adding/editing data -->
+             <form id="data-form" class="row g-3 align-items-end">
+                <input type="hidden" id="edit-key">
+                <div class="col-md-4">
+                    <label for="name" class="form-label">ชื่อ-สกุล</label>
+                    <input type="text" class="form-control" id="name" placeholder="เช่น สมชาย ใจดี" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="amount" class="form-label">จำนวนเงิน (บาท)</label>
+                    <input type="number" class="form-control" id="amount" placeholder="100" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="status" class="form-label">สถานะ</label>
+                    <select id="status" class="form-select">
+                        <option value="ยังไม่จ่าย" selected>ยังไม่จ่าย</option>
+                        <option value="จ่ายแล้ว">จ่ายแล้ว</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-custom w-100">บันทึก</button>
+                </div>
+             </form>
+             <hr class="my-4">
+             <h3>ข้อมูลทั้งหมด</h3>
+             <!-- Table to display data -->
+             <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">ชื่อ-สกุล</th>
+                            <th scope="col">จำนวนเงิน</th>
+                            <th scope="col">สถานะ</th>
+                            <th scope="col">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="data-table-body">
+                        <!-- Data will be populated here by JavaScript -->
+                    </tbody>
+                </table>
+             </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Import functions from Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // Your web app's Firebase configuration (ใช้ config ที่คุณให้มา)
+        const firebaseConfig = {
+            apiKey: "AIzaSyB7XHsTH4_c_o5oWdt5gdpykHEU7pRRNgk",
+            authDomain: "pastraphorn04.firebaseapp.com",
+            databaseURL: "https://pastraphorn04-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "pastraphorn04",
+            storageBucket: "pastraphorn04.appspot.com",
+            messagingSenderId: "66298173084",
+            appId: "1:66298173084:web:f7c78838d847468588bf59",
+            measurementId: "G-ME6C3XN350"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+        
+        let currentUserId = null;
+
+        // --- DOM Elements ---
+        const loginContainer = document.getElementById('login-container');
+        const registerContainer = document.getElementById('register-container');
+        const appContainer = document.getElementById('app-container');
+        
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        
+        const loginError = document.getElementById('login-error');
+        const registerError = document.getElementById('register-error');
+
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        
+        const logoutButton = document.getElementById('logout-button');
+        const userEmailDisplay = document.getElementById('user-email');
+
+        const dataForm = document.getElementById('data-form');
+        const dataTableBody = document.getElementById('data-table-body');
+
+        // --- View Toggling ---
+        showRegisterLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginContainer.style.display = 'none';
+            registerContainer.style.display = 'block';
+        });
+
+        showLoginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerContainer.style.display = 'none';
+            loginContainer.style.display = 'block';
+        });
+
+        // --- Authentication Logic ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                currentUserId = user.uid;
+                userEmailDisplay.textContent = user.email;
+                loginContainer.style.display = 'none';
+                registerContainer.style.display = 'none';
+                appContainer.style.display = 'block';
+                loadData(); // Load data when user logs in
+            } else {
+                // User is signed out
+                currentUserId = null;
+                loginContainer.style.display = 'block';
+                registerContainer.style.display = 'none';
+                appContainer.style.display = 'none';
+                dataTableBody.innerHTML = ''; // Clear table on logout
+            }
+        });
+
+        // Register
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // Signed up
+                    console.log('User registered:', userCredential.user);
+                    registerForm.reset();
+                    registerError.style.display = 'none';
+                })
+                .catch((error) => {
+                    registerError.textContent = error.message;
+                    registerError.style.display = 'block';
+                });
+        });
+
+        // Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    // Signed in
+                    console.log('User logged in:', userCredential.user);
+                    loginForm.reset();
+                    loginError.style.display = 'none';
+                })
+                .catch((error) => {
+                    loginError.textContent = error.message;
+                    loginError.style.display = 'block';
+                });
+        });
+        
+        // Logout
+        logoutButton.addEventListener('click', () => {
+            signOut(auth).catch((error) => console.error('Logout Error:', error));
+        });
+
+        // --- CRUD (Create, Read, Update, Delete) Logic ---
+        
+        // Handle form submission for adding or updating data
+        dataForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const amount = document.getElementById('amount').value;
+            const status = document.getElementById('status').value;
+            const editKey = document.getElementById('edit-key').value;
+
+            if (!name || !amount) return;
+
+            const memberData = {
+                name: name,
+                amount: parseFloat(amount),
+                status: status
+            };
+
+            if (editKey) {
+                // Update existing data
+                const memberRef = ref(db, `members/${currentUserId}/${editKey}`);
+                update(memberRef, memberData)
+                    .then(() => console.log("Data updated successfully"))
+                    .catch(e => console.error("Error updating data: ", e));
+            } else {
+                // Add new data
+                const memberListRef = ref(db, `members/${currentUserId}`);
+                push(memberListRef, memberData)
+                    .then(() => console.log("Data added successfully"))
+                    .catch(e => console.error("Error adding data: ", e));
+            }
+
+            dataForm.reset();
+            document.getElementById('edit-key').value = '';
+        });
+
+        // Load and display data in real-time
+        function loadData() {
+            if (!currentUserId) return;
+            const memberListRef = ref(db, `members/${currentUserId}`);
+            
+            onValue(memberListRef, (snapshot) => {
+                dataTableBody.innerHTML = '';
+                const data = snapshot.val();
+                let counter = 1;
+
+                if (data) {
+                    for (const key in data) {
+                        const member = data[key];
+                        const row = document.createElement('tr');
+                        
+                        row.innerHTML = `
+                            <th scope="row">${counter}</th>
+                            <td>${member.name}</td>
+                            <td>${member.amount.toFixed(2)}</td>
+                            <td>
+                                <span class="badge ${member.status === 'จ่ายแล้ว' ? 'bg-success' : 'bg-warning'}">
+                                    ${member.status}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-info edit-btn" data-key="${key}">แก้ไข</button>
+                                <button class="btn btn-sm btn-danger delete-btn" data-key="${key}">ลบ</button>
+                            </td>
+                        `;
+                        dataTableBody.appendChild(row);
+                        counter++;
+                    }
+                } else {
+                    dataTableBody.innerHTML = '<tr><td colspan="5" class="text-center">ยังไม่มีข้อมูล</td></tr>';
+                }
+                
+                // Add event listeners for new buttons
+                addEventListenersToButtons();
+            });
+        }
+        
+        function addEventListenersToButtons() {
+            // Delete buttons
+            document.querySelectorAll('.delete-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const key = e.target.dataset.key;
+                    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?')) {
+                        const memberRef = ref(db, `members/${currentUserId}/${key}`);
+                        remove(memberRef);
+                    }
+                });
+            });
+
+            // Edit buttons
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const key = e.target.dataset.key;
+                    const memberRef = ref(db, `members/${currentUserId}/${key}`);
+                    onValue(memberRef, (snapshot) => {
+                        const member = snapshot.val();
+                        if (member) {
+                            document.getElementById('edit-key').value = key;
+                            document.getElementById('name').value = member.name;
+                            document.getElementById('amount').value = member.amount;
+                            document.getElementById('status').value = member.status;
+                            window.scrollTo(0, 0); // Scroll to top to see the form
+                        }
+                    }, { onlyOnce: true }); // Get data only once for editing
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
